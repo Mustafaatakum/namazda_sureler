@@ -366,6 +366,9 @@
   <div class="header-actions">
     <button class="btn btn-accent" onclick="openNewWeek()">+ Yeni Hafta</button>
     <button class="btn" onclick="copyLastWeek()">↻ Kopyala</button>
+    <button class="btn" onclick="exportData()">⬇ Dışa Aktar</button>
+    <button class="btn" onclick="document.getElementById('import-input').click()">⬆ İçe Aktar</button>
+    <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)" />
     <button class="btn" onclick="cleanOld()">✕ Eski Temizle</button>
   </div>
 </div>
@@ -628,6 +631,38 @@ function render() {
     html += `</div>`;
   });
   app.innerHTML = html;
+}
+
+/* ---- EXPORT / IMPORT ---- */
+function exportData() {
+  const json = JSON.stringify(state, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const now = new Date();
+  const tarih = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+  a.href = url;
+  a.download = 'haftalik-gorev-' + tarih + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Veriler dışa aktarıldı.');
+}
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.weeks || !Array.isArray(parsed.weeks)) throw new Error('Geçersiz');
+      if (!confirm('Mevcut veriler silinip yeni veriler yüklensin mi?')) return;
+      state = parsed;
+      save(); render();
+      toast('Veriler başarıyla içe aktarıldı!');
+    } catch(err) { toast('Hata: Geçersiz dosya!'); }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
 }
 
 /* ---- INIT ---- */
