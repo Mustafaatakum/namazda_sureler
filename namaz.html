@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haftalık Görev Takibi</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --surface2: #1f1f1f;
+    --surface3: #282828;
+    --border: #2e2e2e;
+    --border2: #3a3a3a;
+    --text: #e8e8e8;
+    --text2: #8a8a8a;
+    --text3: #555;
+    --green: #2ecc71;
+    --green-bg: #0d2b1a;
+    --green-border: #1a5c38;
+    --red: #e74c3c;
+    --red-bg: #2b0d0d;
+    --red-border: #5c1a1a;
+    --accent: #f0a500;
+    --accent-dim: #2b1e00;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-title {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin-top: 2px;
+  }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* BUTTONS */
+  .btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 12px;
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .btn:hover { background: var(--surface3); color: var(--text); border-color: var(--text3); }
+  .btn-accent {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .btn-accent:hover { background: #3a2600; }
+  .btn-danger { border-color: var(--red-border); color: var(--red); background: var(--red-bg); }
+  .btn-danger:hover { background: #3b1010; }
+
+  /* MAIN */
+  .main { max-width: 640px; margin: 0 auto; padding: 20px 16px; }
+
+  /* WEEK CARD */
+  .week-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    margin-bottom: 20px;
+    overflow: hidden;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+  .week-head {
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .week-name {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .week-stats {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .week-stats span { color: var(--green); }
+  .progress-bar {
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+  }
+  .progress-fill {
+    height: 2px;
+    background: var(--green);
+    transition: width 0.3s ease;
+  }
+
+  /* DAY BLOCK */
+  .day-block { border-bottom: 1px solid var(--border); }
+  .day-block:last-child { border-bottom: none; }
+
+  .day-head {
+    display: flex;
+    align-items: center;
+    padding: 9px 16px;
+    cursor: pointer;
+    gap: 10px;
+    user-select: none;
+    transition: background 0.1s;
+  }
+  .day-head:hover { background: var(--surface2); }
+  .day-name-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    min-width: 90px;
+    letter-spacing: 0.03em;
+  }
+  .day-date-label {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--mono);
+    flex: 1;
+  }
+  .day-prog {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .day-prog .d { color: var(--green); }
+  .caret {
+    font-size: 10px;
+    color: var(--text3);
+    transition: transform 0.2s;
+    margin-left: 4px;
+  }
+  .caret.open { transform: rotate(180deg); }
+
+  /* TASKS */
+  .task-list { padding: 4px 8px 8px; }
+
+  .task-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.1s;
+    user-select: none;
+  }
+  .task-row:hover { background: var(--surface2); }
+
+  .cb {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    font-size: 13px;
+  }
+  .task-row.done .cb {
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    color: var(--green);
+  }
+  .task-row:not(.done) .cb {
+    background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    color: transparent;
+  }
+
+  .task-label {
+    font-size: 14px;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.4;
+  }
+  .task-row.done .task-label {
+    text-decoration: line-through;
+    color: var(--text3);
+  }
+
+  .del-btn {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 5px;
+    opacity: 0;
+    transition: opacity 0.1s;
+    line-height: 1;
+    border-radius: 3px;
+  }
+  .task-row:hover .del-btn { opacity: 1; }
+  .del-btn:hover { color: var(--red); }
+
+  /* ADD TASK ROW */
+  .add-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-top: 1px dashed var(--border);
+    margin-top: 4px;
+  }
+  .add-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-family: var(--sans);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .add-input::placeholder { color: var(--text3); }
+  .add-input:focus { border-color: var(--accent); }
+  .add-btn {
+    font-family: var(--mono);
+    font-size: 18px;
+    background: none;
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 3px 10px;
+    transition: all 0.15s;
+    line-height: 1.2;
+  }
+  .add-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 48px 20px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text3);
+  }
+  .empty span { display: block; font-size: 32px; margin-bottom: 12px; }
+
+  /* MODAL */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 300px;
+    max-width: 90vw;
+    animation: fadeIn 0.15s ease;
+  }
+  .modal h3 {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    letter-spacing: 0.03em;
+  }
+  .modal input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-family: var(--sans);
+    color: var(--text);
+    outline: none;
+    margin-bottom: 16px;
+  }
+  .modal input:focus { border-color: var(--accent); }
+  .modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text2);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 300;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">// HAFTALIK GÖREV TAKİBİ</div>
+    <div class="header-sub" id="save-info">kayıt: —</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-accent" onclick="openNewWeek()">+ Yeni Hafta</button>
+    <button class="btn" onclick="copyLastWeek()">↻ Kopyala</button>
+    <button class="btn" onclick="cleanOld()">✕ Eski Temizle</button>
+  </div>
+</div>
+
+<div class="main" id="app"></div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">YENİ HAFTA</h3>
+    <input type="text" id="modal-input" placeholder="Hafta başlığı (örn: 14–20 Nis)" />
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal()">İptal</button>
+      <button class="btn btn-accent" onclick="confirmModal()">Oluştur</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'haftalik_v2';
+const DAYS = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+const MONTHS = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+
+let state = { weeks: [] };
+let modalCb = null;
+
+/* ---- PERSISTENCE ---- */
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    const now = new Date();
+    document.getElementById('save-info').textContent =
+      'son kayıt: ' + now.getHours().toString().padStart(2,'0') + ':' +
+      now.getMinutes().toString().padStart(2,'0') + ':' +
+      now.getSeconds().toString().padStart(2,'0');
+  } catch(e) { toast('Kayıt hatası!'); }
+}
+
+function load() {
+  try {
+    const s = localStorage.getItem(KEY);
+    if (s) state = JSON.parse(s);
+  } catch(e) {}
+  if (!state.weeks || !state.weeks.length) {
+    state = { weeks: [makeWeek('İlk Hafta', true)] };
+    save();
+  }
+}
+
+/* ---- DATA ---- */
+function uid() { return Date.now() + Math.floor(Math.random()*9999); }
+
+function makeWeek(title, withSampleTasks) {
+  const now = new Date();
+  return {
+    id: uid(),
+    title: title || weekLabel(now),
+    created: now.toISOString(),
+    collapsed: {},
+    days: DAYS.map((name, i) => ({
+      name,
+      date: dateLabel(now, i),
+      tasks: withSampleTasks && i === 0 ? [
+        { id: uid(), label: 'Örnek görev 1', done: false },
+        { id: uid(), label: 'Örnek görev 2', done: false }
+      ] : []
+    }))
+  };
+}
+
+function weekLabel(d) {
+  const s = new Date(d);
+  s.setDate(s.getDate() - ((s.getDay()+6)%7));
+  const e = new Date(s);
+  e.setDate(s.getDate()+6);
+  return s.getDate()+' '+MONTHS[s.getMonth()]+' – '+e.getDate()+' '+MONTHS[e.getMonth()];
+}
+
+function dateLabel(base, offset) {
+  const d = new Date(base);
+  d.setDate(d.getDate() - ((d.getDay()+6)%7) + offset);
+  return d.getDate()+' '+MONTHS[d.getMonth()];
+}
+
+/* ---- ACTIONS ---- */
+function openNewWeek() {
+  document.getElementById('modal-title').textContent = 'YENİ HAFTA';
+  document.getElementById('modal-input').value = weekLabel(new Date());
+  openModal(val => {
+    state.weeks.unshift(makeWeek(val || weekLabel(new Date()), false));
+    save(); render(); toast('Yeni hafta eklendi.');
+  });
+}
+
+function copyLastWeek() {
+  if (!state.weeks.length) { toast('Kopyalanacak hafta yok.'); return; }
+  const src = state.weeks[0];
+  document.getElementById('modal-title').textContent = 'HAFTA KOPYALA';
+  document.getElementById('modal-input').value = weekLabel(new Date());
+  openModal(val => {
+    const days = src.days.map(d => ({
+      name: d.name, date: d.date,
+      tasks: d.tasks.map(t => ({ id: uid(), label: t.label, done: false }))
+    }));
+    state.weeks.unshift({
+      id: uid(), title: val || weekLabel(new Date()),
+      created: new Date().toISOString(), collapsed: {}, days
+    });
+    save(); render(); toast('Hafta kopyalandı (görevler boşaltıldı).');
+  });
+}
+
+function cleanOld() {
+  const cutoff = new Date();
+  cutoff.setMonth(cutoff.getMonth() - 1);
+  const before = state.weeks.length;
+  state.weeks = state.weeks.filter((w, i) => i === 0 || new Date(w.created) >= cutoff);
+  const removed = before - state.weeks.length;
+  save(); render();
+  toast(removed > 0 ? removed + ' eski hafta silindi.' : 'Silinecek eski hafta yok.');
+}
+
+function deleteWeek(id) {
+  if (!confirm('Bu haftayı silmek istiyor musun?')) return;
+  state.weeks = state.weeks.filter(w => w.id !== id);
+  save(); render(); toast('Hafta silindi.');
+}
+
+function toggleTask(wid, di, ti) {
+  const w = state.weeks.find(x => x.id === wid);
+  if (!w) return;
+  w.days[di].tasks[ti].done = !w.days[di].tasks[ti].done;
+  save(); render();
+}
+
+function deleteTask(wid, di, ti) {
+  const w = state.weeks.find(x => x.id === wid);
+  if (!w) return;
+  w.days[di].tasks.splice(ti, 1);
+  save(); render();
+}
+
+function addTask(wid, di, inputEl) {
+  const val = inputEl.value.trim();
+  if (!val) return;
+  const w = state.weeks.find(x => x.id === wid);
+  if (!w) return;
+  w.days[di].tasks.push({ id: uid(), label: val, done: false });
+  inputEl.value = '';
+  save(); render();
+  // refocus
+  setTimeout(() => {
+    const el = document.getElementById(`inp-${wid}-${di}`);
+    if (el) el.focus();
+  }, 50);
+}
+
+function toggleDay(wid, di) {
+  const w = state.weeks.find(x => x.id === wid);
+  if (!w) return;
+  if (!w.collapsed) w.collapsed = {};
+  w.collapsed[di] = !w.collapsed[di];
+  save(); render();
+}
+
+/* ---- MODAL ---- */
+function openModal(cb) {
+  modalCb = cb;
+  document.getElementById('modal').classList.add('open');
+  setTimeout(() => document.getElementById('modal-input').select(), 80);
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  modalCb = null;
+}
+function confirmModal() {
+  const val = document.getElementById('modal-input').value.trim();
+  closeModal();
+  if (modalCb) modalCb(val);
+}
+document.getElementById('modal-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') confirmModal();
+  if (e.key === 'Escape') closeModal();
+});
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+
+/* ---- TOAST ---- */
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* ---- RENDER ---- */
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (!state.weeks.length) {
+    app.innerHTML = `<div class="empty"><span>📋</span>Henüz hafta yok.<br>Yukarıdan yeni hafta ekle.</div>`;
+    return;
+  }
+  let html = '';
+  state.weeks.forEach(w => {
+    const totalTasks = w.days.reduce((a,d) => a + d.tasks.length, 0);
+    const doneTasks  = w.days.reduce((a,d) => a + d.tasks.filter(t=>t.done).length, 0);
+    const pct = totalTasks ? Math.round(doneTasks/totalTasks*100) : 0;
+
+    html += `<div class="week-card">
+      <div class="week-head">
+        <div>
+          <div class="week-name">${esc(w.title)}</div>
+          <div class="week-stats"><span>${doneTasks}</span>/${totalTasks} görev · %${pct}</div>
+        </div>
+        <button class="btn btn-danger" onclick="deleteWeek(${w.id})">Haftayı Sil</button>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+
+    w.days.forEach((d, di) => {
+      const done  = d.tasks.filter(t=>t.done).length;
+      const total = d.tasks.length;
+      const collapsed = w.collapsed && w.collapsed[di];
+
+      html += `<div class="day-block">
+        <div class="day-head" onclick="toggleDay(${w.id},${di})">
+          <span class="day-name-label">${esc(d.name)}</span>
+          <span class="day-date-label">${esc(d.date)}</span>
+          <span class="day-prog">${total ? `<span class="d">${done}</span>/${total}` : '—'}</span>
+          <span class="caret ${collapsed?'':'open'}">▲</span>
+        </div>`;
+
+      if (!collapsed) {
+        html += `<div class="task-list">`;
+        d.tasks.forEach((t, ti) => {
+          html += `<div class="task-row${t.done?' done':''}" onclick="toggleTask(${w.id},${di},${ti})">
+            <div class="cb">${t.done ? '✓' : ''}</div>
+            <span class="task-label">${esc(t.label)}</span>
+            <button class="del-btn" onclick="event.stopPropagation();deleteTask(${w.id},${di},${ti})">×</button>
+          </div>`;
+        });
+        html += `<div class="add-row">
+          <input class="add-input" type="text" id="inp-${w.id}-${di}"
+            placeholder="Görev ekle..."
+            onkeydown="if(event.key==='Enter')addTask(${w.id},${di},this)" />
+          <button class="add-btn" onclick="addTask(${w.id},${di},document.getElementById('inp-${w.id}-${di})'))">+</button>
+        </div></div>`;
+      }
+      html += `</div>`;
+    });
+    html += `</div>`;
+  });
+  app.innerHTML = html;
+}
+
+/* ---- INIT ---- */
+load();
+render();
+</script>
+</body>
+</html>
