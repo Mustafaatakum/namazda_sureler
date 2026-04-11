@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="tr" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>Haftalık Görev Takibi</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0e0e0e; --surf:#161616; --surf2:#1f1f1f; --surf3:#282828;
+  --bdr:#2e2e2e; --bdr2:#3a3a3a; --txt:#e8e8e8; --txt2:#8a8a8a; --txt3:#555;
+  --grn:#2ecc71; --grn-bg:#0d2b1a; --grn-bdr:#1a5c38;
+  --red:#e74c3c; --red-bg:#2b0d0d; --red-bdr:#5c1a1a;
+  --acc:#f0a500; --acc-dim:#2b1e00;
+  --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);min-height:100vh;padding-bottom:60px}
+
+.hdr{background:var(--surf);border-bottom:1px solid var(--bdr);padding:12px 16px;position:sticky;top:0;z-index:50}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.hdr-title{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--acc);letter-spacing:.04em}
+.hdr-sub{font-size:10px;color:var(--txt3);font-family:var(--mono);margin-top:2px}
+.hdr-acts{display:flex;gap:6px;flex-wrap:wrap}
+
+.nav{display:flex;align-items:center;background:var(--surf2);border-radius:6px;padding:6px 10px;gap:8px}
+.nav-btn{font-family:var(--mono);font-size:20px;background:none;border:1px solid var(--bdr2);border-radius:4px;color:var(--txt2);cursor:pointer;padding:1px 14px;line-height:1.4;transition:all .15s;user-select:none}
+.nav-btn:hover:not(:disabled){color:var(--acc);border-color:var(--acc)}
+.nav-btn:disabled{opacity:.2;cursor:default}
+.nav-info{flex:1;text-align:center}
+.nav-name{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--acc)}
+.nav-cnt{font-family:var(--mono);font-size:10px;color:var(--txt3);margin-top:2px}
+
+.btn{font-family:var(--mono);font-size:11px;padding:6px 10px;border:1px solid var(--bdr2);border-radius:4px;background:var(--surf2);color:var(--txt2);cursor:pointer;transition:all .15s;letter-spacing:.02em}
+.btn:hover{background:var(--surf3);color:var(--txt);border-color:var(--txt3)}
+.btn-acc{background:var(--acc-dim);color:var(--acc);border-color:var(--acc)}
+.btn-acc:hover{background:#3a2600}
+.btn-del{border-color:var(--red-bdr);color:var(--red);background:var(--red-bg)}
+.btn-del:hover{background:#3b1010}
+
+.main{max-width:640px;margin:0 auto;padding:20px 16px}
+
+.wk{border:1px solid var(--bdr);border-radius:8px;background:var(--surf);overflow:hidden;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wk-head{padding:12px 16px;background:var(--surf2);border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wk-stats{font-family:var(--mono);font-size:11px;color:var(--txt3)}
+.wk-stats b{color:var(--grn);font-weight:400}
+.prog{width:100%;height:2px;background:var(--bdr)}
+.prog-fill{height:2px;background:var(--grn);transition:width .3s}
+
+.day{border-bottom:1px solid var(--bdr)}
+.day:last-child{border-bottom:none}
+.day-hd{display:flex;align-items:center;padding:9px 16px;cursor:pointer;gap:10px;user-select:none;transition:background .1s}
+.day-hd:hover{background:var(--surf2)}
+.day-nm{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--txt2);min-width:90px;letter-spacing:.03em}
+.day-dt{font-size:11px;color:var(--txt3);font-family:var(--mono);flex:1}
+.day-pr{font-family:var(--mono);font-size:11px;color:var(--txt3)}
+.day-pr s{color:var(--grn);font-style:normal;text-decoration:none}
+.caret{font-size:10px;color:var(--txt3);transition:transform .2s;margin-left:4px}
+.caret.open{transform:rotate(180deg)}
+
+.tlist{padding:4px 8px 8px}
+.trow{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:5px;cursor:pointer;transition:background .1s;user-select:none}
+.trow:hover{background:var(--surf2)}
+.cb{width:22px;height:22px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:13px}
+.trow.done .cb{background:var(--grn-bg);border:1px solid var(--grn-bdr);color:var(--grn)}
+.trow:not(.done) .cb{background:var(--red-bg);border:1px solid var(--red-bdr);color:transparent}
+.tlbl{font-size:14px;color:var(--txt);flex:1;line-height:1.4}
+.trow.done .tlbl{text-decoration:line-through;color:var(--txt3)}
+.tdel{background:none;border:none;color:var(--txt3);cursor:pointer;font-size:16px;padding:2px 5px;opacity:0;transition:opacity .1s;line-height:1;border-radius:3px}
+.trow:hover .tdel{opacity:1}
+.tdel:hover{color:var(--red)}
+
+.add-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-top:1px dashed var(--bdr);margin-top:4px}
+.add-inp{flex:1;background:var(--surf2);border:1px solid var(--bdr);border-radius:4px;padding:6px 10px;font-size:13px;font-family:var(--sans);color:var(--txt);outline:none;transition:border-color .15s}
+.add-inp::placeholder{color:var(--txt3)}
+.add-inp:focus{border-color:var(--acc)}
+.add-btn{font-family:var(--mono);font-size:18px;background:none;border:1px solid var(--bdr2);border-radius:4px;color:var(--txt3);cursor:pointer;padding:3px 10px;transition:all .15s;line-height:1.2}
+.add-btn:hover{color:var(--acc);border-color:var(--acc)}
+
+.empty{text-align:center;padding:48px 20px;font-family:var(--mono);font-size:13px;color:var(--txt3)}
+
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--surf);border:1px solid var(--bdr2);border-radius:8px;padding:24px;min-width:300px;max-width:90vw;animation:fi .15s ease}
+.modal h3{font-family:var(--mono);font-size:14px;color:var(--acc);margin-bottom:16px;letter-spacing:.03em}
+.modal input{width:100%;background:var(--surf2);border:1px solid var(--bdr2);border-radius:4px;padding:8px 12px;font-size:14px;font-family:var(--sans);color:var(--txt);outline:none;margin-bottom:16px}
+.modal input:focus{border-color:var(--acc)}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--surf2);border:1px solid var(--bdr2);border-radius:6px;padding:10px 20px;font-family:var(--mono);font-size:12px;color:var(--txt2);opacity:0;transition:all .3s;z-index:300;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-title">// HAFTALIK GÖREV TAKİBİ</div>
+      <div class="hdr-sub" id="save-info">kayıt: —</div>
+    </div>
+    <div class="hdr-acts">
+      <button class="btn btn-acc" id="B_ADD">+ Sonraki Hafta</button>
+      <button class="btn" id="B_EXP">&#8595; Dışa Aktar</button>
+      <button class="btn" id="B_IMP">&#8593; İçe Aktar</button>
+      <input type="file" id="F_IMP" accept=".json" style="display:none">
+      <button class="btn" id="B_CLN">&#10005; Eski Temizle</button>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" id="B_PRV">&#8592;</button>
+    <div class="nav-info">
+      <div class="nav-name" id="N_NAME">—</div>
+      <div class="nav-cnt" id="N_CNT"></div>
+    </div>
+    <button class="nav-btn" id="B_NXT">&#8594;</button>
+  </div>
+</div>
+
+<div class="main" id="APP"></div>
+
+<div class="modal-bg" id="MODAL">
+  <div class="modal">
+    <h3 id="M_TITLE">YENİ HAFTA</h3>
+    <input type="text" id="M_INPUT" placeholder="Hafta başlığı">
+    <div class="modal-btns">
+      <button class="btn" id="M_CANCEL">İptal</button>
+      <button class="btn btn-acc" id="M_OK">Oluştur</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="TOAST"></div>
+
+<script>
+// ---- CONFIG ----
+var KEY = 'hft1';
+var DAYS = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+var MON = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+
+// ---- STATE ----
+// weeks[0] = en yeni, weeks[n-1] = en eski
+// curIdx=0 → en yeni hafta gösteriliyor
+var st = {weeks:[], curIdx:0};
+var modalCb = null;
+
+// ---- PERSIST ----
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(st));
+  var n = new Date();
+  ge('save-info').textContent = 'kayıt: ' + p2(n.getHours()) + ':' + p2(n.getMinutes()) + ':' + p2(n.getSeconds());
+}
+function load() {
+  var raw = localStorage.getItem(KEY);
+  if (raw) { try { st = JSON.parse(raw); } catch(e) {} }
+  // Eski anahtarlardan aktarım
+  if (!st.weeks || !st.weeks.length) {
+    var keys = ['haftalik_v3','haftalik_v2'];
+    for (var i=0; i<keys.length; i++) {
+      var old = localStorage.getItem(keys[i]);
+      if (old) { try { var p=JSON.parse(old); if(p.weeks && p.weeks.length){st={weeks:p.weeks,curIdx:0};save();break;} } catch(e){} }
+    }
+  }
+  if (!st.weeks || !st.weeks.length) { st = {weeks:[mkWeek(new Date(), null)], curIdx:0}; save(); }
+  if (st.curIdx === undefined) st.curIdx = 0;
+  st.curIdx = Math.max(0, Math.min(st.curIdx, st.weeks.length-1));
+}
+
+// ---- HELPERS ----
+function p2(n){ return String(n).padStart(2,'0'); }
+function ge(id){ return document.getElementById(id); }
+function uid(){ return Date.now() + Math.floor(Math.random()*9999); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function monday(d) {
+  var dt = new Date(d); dt.setHours(0,0,0,0);
+  dt.setDate(dt.getDate() - ((dt.getDay()+6)%7));
+  return dt;
+}
+function wkLabel(mon) {
+  var s=new Date(mon), e=new Date(mon);
+  e.setDate(s.getDate()+6);
+  return s.getDate()+' '+MON[s.getMonth()]+' \u2013 '+e.getDate()+' '+MON[e.getMonth()];
+}
+function dayLabel(mon, offset) {
+  var d=new Date(mon); d.setDate(d.getDate()+offset);
+  return d.getDate()+' '+MON[d.getMonth()];
+}
+function mkWeek(baseDate, srcWeek) {
+  var mon = monday(baseDate);
+  var days;
+  if (srcWeek) {
+    days = srcWeek.days.map(function(d,i){
+      return {name:d.name, date:dayLabel(mon,i), tasks:d.tasks.map(function(t){return {id:uid(),label:t.label,done:false};})};
+    });
+  } else {
+    days = DAYS.map(function(name,i){ return {name:name, date:dayLabel(mon,i), tasks:[]}; });
+  }
+  return {id:uid(), title:wkLabel(mon), mon:mon.toISOString(), created:new Date().toISOString(), col:{}, days:days};
+}
+function nextMonday(wk) {
+  var base;
+  if (wk && wk.mon) { base = new Date(wk.mon); }
+  else if (wk && wk.monday) { base = new Date(wk.monday); }
+  else if (wk && wk.created) { base = monday(new Date(wk.created)); }
+  else { base = monday(new Date()); }
+  var d = new Date(base);
+  d.setDate(d.getDate()+7);
+  return monday(d);
+}
+
+// ---- ACTIONS ----
+function addNextWeek() {
+  var nm = nextMonday(st.weeks[0]);
+  var title = wkLabel(nm);
+  openModal('YENİ HAFTA EKLE', title, function(val) {
+    var newWk = mkWeek(nm, st.weeks[0]);
+    newWk.title = val || title;
+    newWk.mon = nm.toISOString();
+    st.weeks.unshift(newWk);
+    st.curIdx = 0;
+    save(); render();
+    toast('Yeni hafta eklendi!');
+  });
+}
+function navigate(dir) {
+  // dir=+1 → eski (← sol ok), dir=-1 → yeni (→ sağ ok)
+  st.curIdx = Math.max(0, Math.min(st.weeks.length-1, st.curIdx+dir));
+  save(); render();
+}
+function cleanOld() {
+  if (st.weeks.length <= 1) { toast('Silinecek eski hafta yok.'); return; }
+  var cut = new Date(); cut.setMonth(cut.getMonth()-1);
+  var before = st.weeks.length;
+  st.weeks = st.weeks.filter(function(w,i){ return i===0 || new Date(w.created)>=cut; });
+  var removed = before - st.weeks.length;
+  st.curIdx = Math.min(st.curIdx, st.weeks.length-1);
+  save(); render();
+  toast(removed>0 ? removed+' eski hafta silindi.' : 'Silinecek yok.');
+}
+function deleteWeek(id) {
+  if (st.weeks.length<=1) { toast('Son haftayı silemezsin.'); return; }
+  if (!confirm('Bu haftayı silmek istiyor musun?')) return;
+  st.weeks = st.weeks.filter(function(w){ return w.id!==id; });
+  st.curIdx = Math.min(st.curIdx, st.weeks.length-1);
+  save(); render(); toast('Hafta silindi.');
+}
+function toggleTask(wid, di, ti) {
+  var w = st.weeks.find(function(x){ return x.id===wid; });
+  if (!w) return;
+  w.days[di].tasks[ti].done = !w.days[di].tasks[ti].done;
+  save(); render();
+}
+function delTask(wid, di, ti) {
+  var w = st.weeks.find(function(x){ return x.id===wid; });
+  if (!w) return;
+  w.days[di].tasks.splice(ti,1);
+  save(); render();
+}
+function addTask(wid, di) {
+  var inp = ge('INP-'+wid+'-'+di);
+  if (!inp) return;
+  var val = inp.value.trim();
+  if (!val) return;
+  var w = st.weeks.find(function(x){ return x.id===wid; });
+  if (!w) return;
+  w.days[di].tasks.push({id:uid(), label:val, done:false});
+  inp.value = '';
+  save(); render();
+  setTimeout(function(){ var el=ge('INP-'+wid+'-'+di); if(el) el.focus(); }, 50);
+}
+function toggleDay(wid, di) {
+  var w = st.weeks.find(function(x){ return x.id===wid; });
+  if (!w) return;
+  if (!w.col) w.col = {};
+  w.col[di] = !w.col[di];
+  save(); render();
+}
+
+// ---- MODAL ----
+function openModal(title, val, cb) {
+  modalCb = cb;
+  ge('M_TITLE').textContent = title;
+  ge('M_INPUT').value = val || '';
+  ge('MODAL').classList.add('open');
+  setTimeout(function(){ ge('M_INPUT').select(); }, 80);
+}
+function closeModal() {
+  ge('MODAL').classList.remove('open');
+  modalCb = null;
+}
+function confirmModal() {
+  var val = ge('M_INPUT').value.trim();
+  var cb = modalCb;
+  closeModal();
+  if (cb) cb(val);
+}
+
+// ---- EXPORT/IMPORT ----
+function exportData() {
+  var json = JSON.stringify(st, null, 2);
+  var blob = new Blob([json], {type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  var n = new Date();
+  a.href = url;
+  a.download = 'gorev-'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Dışa aktarıldı.');
+}
+function importData(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    try {
+      var p = JSON.parse(ev.target.result);
+      if (!p.weeks || !Array.isArray(p.weeks)) throw 0;
+      if (!confirm('Mevcut veriler silinsin mi?')) return;
+      st = {weeks:p.weeks, curIdx:0};
+      save(); render();
+      toast('İçe aktarıldı!');
+    } catch(err) { toast('Hata: Geçersiz dosya!'); }
+    e.target.value = '';
+  };
+  r.readAsText(file);
+}
+
+// ---- TOAST ----
+var toastTimer;
+function toast(msg) {
+  var el = ge('TOAST');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+// ---- RENDER ----
+function render() {
+  var app = ge('APP');
+  if (!st.weeks.length) {
+    app.innerHTML = '<div class="empty">Henüz hafta yok.</div>';
+    ge('N_NAME').textContent='—'; ge('N_CNT').textContent='';
+    ge('B_PRV').disabled=true; ge('B_NXT').disabled=true;
+    return;
+  }
+  var idx = st.curIdx;
+  var w = st.weeks[idx];
+  var total = st.weeks.length;
+
+  ge('N_NAME').textContent = w.title;
+  ge('N_CNT').textContent = (idx+1)+'. hafta / toplam '+total;
+  ge('B_PRV').disabled = (idx >= total-1);  // ← daha eski yok
+  ge('B_NXT').disabled = (idx <= 0);        // → daha yeni yok
+
+  var tt = w.days.reduce(function(a,d){ return a+d.tasks.length; }, 0);
+  var td = w.days.reduce(function(a,d){ return a+d.tasks.filter(function(t){ return t.done; }).length; }, 0);
+  var pct = tt ? Math.round(td/tt*100) : 0;
+
+  var h = '<div class="wk">';
+  h += '<div class="wk-head"><div><div class="wk-stats"><b>'+td+'</b>/'+tt+' tamamlandı &nbsp;·&nbsp; %'+pct+'</div></div>';
+  h += '<button class="btn btn-del" data-del="'+w.id+'">Haftayı Sil</button></div>';
+  h += '<div class="prog"><div class="prog-fill" style="width:'+pct+'%"></div></div>';
+
+  w.days.forEach(function(d,di) {
+    var dd = d.tasks.filter(function(t){ return t.done; }).length;
+    var dt = d.tasks.length;
+    var coll = w.col && w.col[di];
+    h += '<div class="day">';
+    h += '<div class="day-hd" data-tw="'+w.id+'" data-di="'+di+'">';
+    h += '<span class="day-nm">'+esc(d.name)+'</span>';
+    h += '<span class="day-dt">'+esc(d.date)+'</span>';
+    h += '<span class="day-pr">'+(dt?'<s>'+dd+'</s>/'+dt:'—')+'</span>';
+    h += '<span class="caret'+(coll?'':' open')+'">&#9650;</span>';
+    h += '</div>';
+    if (!coll) {
+      h += '<div class="tlist">';
+      d.tasks.forEach(function(t,ti) {
+        h += '<div class="trow'+(t.done?' done':'')+'" data-tw="'+w.id+'" data-di="'+di+'" data-ti="'+ti+'">';
+        h += '<div class="cb">'+(t.done?'&#10003;':'')+'</div>';
+        h += '<span class="tlbl">'+esc(t.label)+'</span>';
+        h += '<button class="tdel" data-tw="'+w.id+'" data-di="'+di+'" data-ti="'+ti+'">&#215;</button>';
+        h += '</div>';
+      });
+      h += '<div class="add-row">';
+      h += '<input class="add-inp" id="INP-'+w.id+'-'+di+'" type="text" placeholder="Görev ekle..." data-tw="'+w.id+'" data-di="'+di+'">';
+      h += '<button class="add-btn" data-addw="'+w.id+'" data-adddi="'+di+'">+</button>';
+      h += '</div></div>';
+    }
+    h += '</div>';
+  });
+  h += '</div>';
+  app.innerHTML = h;
+
+  // Delegated event listeners
+  app.addEventListener('click', function handler(e) {
+    // Hafta sil
+    var del = e.target.closest('[data-del]');
+    if (del) { deleteWeek(Number(del.dataset.del)); app.removeEventListener('click', handler); return; }
+    // Görev sil
+    var tdel = e.target.closest('.tdel');
+    if (tdel) { e.stopPropagation(); delTask(Number(tdel.dataset.tw), Number(tdel.dataset.di), Number(tdel.dataset.ti)); app.removeEventListener('click', handler); return; }
+    // Görev toggle
+    var trow = e.target.closest('.trow');
+    if (trow && !e.target.closest('.tdel')) { toggleTask(Number(trow.dataset.tw), Number(trow.dataset.di), Number(trow.dataset.ti)); app.removeEventListener('click', handler); return; }
+    // Gün aç/kapat
+    var dhd = e.target.closest('.day-hd');
+    if (dhd) { toggleDay(Number(dhd.dataset.tw), Number(dhd.dataset.di)); app.removeEventListener('click', handler); return; }
+    // Görev ekle butonu
+    var addb = e.target.closest('[data-addw]');
+    if (addb) { addTask(Number(addb.dataset.addw), Number(addb.dataset.adddi)); app.removeEventListener('click', handler); return; }
+  });
+  app.addEventListener('keydown', function khandler(e) {
+    if (e.key === 'Enter') {
+      var inp = e.target.closest('.add-inp');
+      if (inp) { addTask(Number(inp.dataset.tw), Number(inp.dataset.di)); }
+    }
+  });
+}
+
+// ---- INIT ----
+load();
+render();
+
+// Butonlar
+ge('M_OK').addEventListener('click', confirmModal);
+ge('M_CANCEL').addEventListener('click', closeModal);
+ge('M_INPUT').addEventListener('keydown', function(e){ if(e.key==='Enter') confirmModal(); if(e.key==='Escape') closeModal(); });
+ge('MODAL').addEventListener('click', function(e){ if(e.target===ge('MODAL')) closeModal(); });
+ge('B_ADD').addEventListener('click', addNextWeek);
+ge('B_EXP').addEventListener('click', exportData);
+ge('B_IMP').addEventListener('click', function(){ ge('F_IMP').click(); });
+ge('F_IMP').addEventListener('change', importData);
+ge('B_CLN').addEventListener('click', cleanOld);
+ge('B_PRV').addEventListener('click', function(){ navigate(1); });
+ge('B_NXT').addEventListener('click', function(){ navigate(-1); });
+</script>
+</body>
+</html>
